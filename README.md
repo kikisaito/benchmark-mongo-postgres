@@ -6,7 +6,7 @@
 |---|---|
 | **Materia** | Bases de Datos en la Nube — Universidad Politécnica de Chiapas (IT2iD) |
 | **Alumno** | Jaitovich Bisnaud Jimenez · Matrícula 243831 |
-| **Reporte final** | [`report/reporte_final.pdf`](report/reporte_final.pdf) (23 páginas) |
+| **Reporte final** | [`report/reporte_final.pdf`](report/reporte_final.pdf) (24 páginas) |
 | **Corridas** | 162 (2 motores × 3 perfiles × 3 cargas × 3 concurrencias × 3 repeticiones) |
 | **Tiempo de medición** | ≈19 h de ejecución continua (60 s warmup + 300 s medición + 60 s cooldown por corrida) |
 
@@ -607,6 +607,7 @@ benchmark-mongo-postgres/
 └── report/
     ├── reporte_final.pdf           # ← entregable
     ├── reporte_final.html
+    ├── diagramas/                 # diagramas del reporte (.mmd fuente + .png)
     └── figs_final/
 ```
 

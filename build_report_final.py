@@ -201,6 +201,9 @@ def tabla_var():
 def figura(n, f, cap):
     return f"<figure><img src='{img(f'{FIG}/{f}')}'><figcaption>Figura {n}: {cap}</figcaption></figure>"
 
+def diag(n, f, cap, w=100):
+    return f"<figure><img style='width:{w}%;display:block;margin:auto' src='{img(f'{OUT}/diagramas/{f}')}'><figcaption>Diagrama {n}: {cap}</figcaption></figure>"
+
 def evid(n, f, cap):
     return (f"<figure class=ev><img src='{img(f'{HERE}/evidencias/{f}')}'><figcaption>Evidencia {n}: {cap} "
             f"(<code>evidencias/{f}</code>).</figcaption></figure>")
@@ -315,6 +318,8 @@ def body(pages):
 <tr><td>Dataset</td><td>500 000 órdenes sintéticas (semilla 42) con 1 a 6 artículos por orden (≈3 en promedio). Ocupa 509 MB en MongoDB y 766 MB (tabla e índices) en PostgreSQL.</td></tr>
 <tr><td>Índices</td><td>MongoDB: <code>timestamp_1</code> y <code>order_id_1</code>. PostgreSQL: llave primaria y B-Tree sobre <code>(data-&gt;&gt;'timestamp')</code>.</td></tr>
 <tr><td>Generador de carga</td><td><code>benchmark_runner.py</code> (Python 3.13, pymongo y psycopg2) fuera de los contenedores medidos: un hilo y una conexión por cliente, en lazo cerrado.</td></tr></table>
+{diag(1,'d1_arquitectura.png','arquitectura del experimento. Ambos contenedores comparten el host, pero en cada corrida solo uno recibe carga. Los límites los aplica el cgroup de cada contenedor y el generador de carga, fuera de ellos, lee sus contadores cada segundo.')}
+<p>El diagrama muestra una decisión de diseño importante: el generador de carga corre fuera de los contenedores medidos. Así, la CPU que consume para lanzar consultas y calcular latencias no se descuenta de la cuota de MongoDB ni de PostgreSQL, y los contadores de throttling y memoria corresponden solo al motor.</p>
 <p>Hay cuatro desviaciones respecto al entorno ideal del playbook, y ninguna cambia los límites aplicados:</p>
 <ul>
 <li><b>cgroups v1.</b> El kernel del entorno no ofrece cgroups v2. La cuota CFS y el límite de memoria funcionan igual.</li>
@@ -334,6 +339,8 @@ def body(pages):
 </ul>
 <p>El archivo contiene {n_tot} registros: dos motores, tres perfiles, tres consultas o variantes, tres concurrencias y tres repeticiones. Al agrupar por motor, perfil, consulta y concurrencia se obtienen 54 combinaciones con tres registros cada una. Las repeticiones se intercalaron en el tiempo: primero la repetición 1 de todas las combinaciones de un perfil, después la 2 y después la 3.</p>
 <p>Cada corrida siguió el mismo ciclo: vaciado de la caché del sistema de archivos (<code>drop_caches</code>), 60 s de calentamiento, 300 s de medición, cancelación de las consultas pendientes y 60 s de enfriamiento. La carga es de lazo cerrado: cada cliente lanza la siguiente consulta en cuanto termina la anterior.</p>
+{diag(2,'d2_ciclo.png','ciclo de vida de una corrida. Las franjas marcan el calentamiento de 60 s, que no se registra, y la ventana de medición de 300 s; al final se toman las diferencias de los contadores del cgroup y del motor.', 88)}
+<p>Vaciar la caché antes de cada corrida hace que todas empiecen en las mismas condiciones, y el calentamiento deja que cada motor cargue sus propias cachés antes de medir. Solo cuentan las consultas que terminan dentro de los 300 s; las que siguen en curso se cancelan para que no interfieran con la corrida siguiente.</p>
 
 {H('m-lectura')}
 <p>El throughput se expresa en consultas completadas por segundo dentro de la ventana de 300 s. P50, P95 y P99 se calculan sobre todas las latencias de las consultas que terminaron en la ventana, y las tablas los muestran en segundos. Como una consulta iniciada durante el calentamiento se mide completa, una latencia puede superar los 300 s (hasta 360 s).</p>
@@ -399,16 +406,8 @@ def body(pages):
 <p>La figura separa un resultado favorable de una combinación estable. MongoDB terminó con estado ok los 81 registros de las tres cargas. PostgreSQL reúne todos los spill y todos los errores en Q1, mientras en Q2 y Q2 ALT tiene estado ok en sus 54 registros. Ningún motor registró OOM. Bajo estos límites, el riesgo dominante no es que el proceso muera por memoria, sino que la cola de latencia supere el tiempo útil de la consulta.</p>
 
 <div class=pb></div>{H('planes')}
-<p>Los planes se capturaron en los tres perfiles con <code>explain("executionStats")</code> en MongoDB y <code>EXPLAIN (ANALYZE, BUFFERS)</code> en PostgreSQL, para ambos tratamientos de memoria (<code>evidencias/planes/</code>). El extracto siguiente es el plan de Q1 en PostgreSQL, perfil C, con work_mem de 64 MB:</p>
-<pre>GroupAggregate  (rows estimadas=16 500 198, reales=80)
-  -&gt; Incremental Sort  (Sort Key: country, category)
-     -&gt; Nested Loop
-        -&gt; Gather Merge  (rows=500 000, width=1332)
-           -&gt; Sort  Sort Key: country   Sort Method: external merge  Disk: 215 360 kB
-                    Worker 0: external merge Disk: 220 328 kB   Worker 1: external merge Disk: 223 144 kB
-              -&gt; Parallel Seq Scan on orders
-        -&gt; Function Scan on jsonb_array_elements item  (rows estimadas=33 por orden, reales≈1.1)
-Execution Time: 7004 ms</pre>
+<p>Los planes se capturaron en los tres perfiles con <code>explain("executionStats")</code> en MongoDB y <code>EXPLAIN (ANALYZE, BUFFERS)</code> en PostgreSQL, para ambos tratamientos de memoria (<code>evidencias/planes/</code>). El diagrama siguiente resume el plan de Q1 en PostgreSQL (perfil C, work_mem de 64 MB; ejecución aislada de 7.0 s). Se lee de izquierda a derecha, en el orden en que fluyen las filas.</p>
+{diag(3,'d3_plan_q1_pg.png','plan de ejecución de Q1 en PostgreSQL. En rojo, el operador que escribe a disco; en naranja, la estimación de cardinalidad que lleva al planificador a elegir ese orden de operaciones.')}
 <p><b>Q1 en PostgreSQL.</b> El planificador no conoce la cardinalidad de <code>jsonb_array_elements</code> y supone 33 elementos por orden (16.5 millones de filas en total, frente a ≈1.5 millones reales). Con esa estimación prefiere ordenar antes de desanidar, así que ordena las 500 000 filas por país arrastrando el documento JSONB completo (≈1.3 kB por fila). Eso son ≈660 MB por consulta, que no caben ni en 4 MB ni en 64 MB de work_mem, y el resultado es un <code>external merge</code> en disco en los tres perfiles. Esto explica que todas las corridas de Q1 hagan spill y que ampliar work_mem no lo evite.</p>
 <p><b>Q1 en MongoDB.</b> El plan es <code>COLLSCAN → $unwind → $match → $group</code>: proyecta solo <code>customer.geo.country</code> e <code>items</code> y agrupa en memoria las 80 claves resultantes. No necesita disco (<code>usedDisk: false</code> y contadores de spill en cero en las 27 corridas), de modo que su costo es casi solo CPU.</p>
 <p><b>Q2 en PostgreSQL.</b> El plan es <code>Parallel Seq Scan → Sort (top-N heapsort, ≈275 kB) → Gather Merge → Limit</code>. El top-N heapsort conserva solo mil filas, así que 4 MB de work_mem sobran. El índice sobre el timestamp no se usa porque la consulta convierte el campo a <code>timestamptz</code>, una expresión distinta de la indexada.</p>

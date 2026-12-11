@@ -1,0 +1,9 @@
+flowchart LR
+    S["Parallel Seq Scan<br/>500 000 filas<br/>1332 bytes por fila<br/>(documento completo)"] --> SO["Sort por país<br/><b>external merge<br/>en disco</b><br/>≈220 MB × 3 procesos"]
+    SO --> GM["Gather Merge<br/>500 000 filas"]
+    GM --> NL["Nested Loop"]
+    F["jsonb_array_elements<br/><b>estimado: 33 por orden</b><br/>real: ≈3"] --> NL
+    NL --> IS["Incremental Sort<br/>país, categoría"]
+    IS --> GA["GroupAggregate<br/>estimado 16.5 M filas<br/>real 80 grupos"]
+    style SO fill:#fdeaea,stroke:#d65f5f
+    style F fill:#fff4e5,stroke:#e5a23a

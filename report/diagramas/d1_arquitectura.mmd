@@ -1,0 +1,23 @@
+flowchart LR
+    subgraph HOST["Host: VM de 4 vCPU · 16 GB RAM · sin swap · cgroups v1"]
+        direction LR
+        subgraph CLIENT["Generador de carga (fuera de los contenedores)"]
+            direction TB
+            RUN["run_benchmarks.sh<br/>orquesta la matriz"]
+            BR["benchmark_runner.py<br/>1 hilo y 1 conexión por cliente"]
+            SMP["Muestreo cada 1 s<br/>throttled_time · RSS · cpuacct<br/>archivos temporales"]
+            RUN --> BR
+            BR --- SMP
+        end
+        subgraph DOCKER["Docker"]
+            direction TB
+            MG[("MongoDB 9.0.8")]
+            PG[("PostgreSQL 19.0<br/>JSONB")]
+        end
+        CG["cgroup de cada contenedor<br/>cuota CFS de CPU<br/>límite de memoria · swap 0"]
+        BR -- "pymongo" --> MG
+        BR -- "psycopg2" --> PG
+        CG -. limita .-> DOCKER
+        SMP -. lee .-> CG
+    end
+    BR --> CSV["results/*.csv"]

@@ -1,0 +1,23 @@
+sequenceDiagram
+    autonumber
+    participant O as run_benchmarks.sh
+    participant R as benchmark_runner.py
+    participant K as Kernel y cgroup
+    participant DB as Motor medido
+    O->>K: vacía la caché de páginas (drop_caches)
+    O->>R: motor, perfil, consulta, clientes, repetición
+    R->>K: contadores iniciales
+    rect rgb(240, 244, 250)
+    Note over R,DB: Calentamiento 60 s (no se registra)
+    R->>DB: N clientes en lazo cerrado
+    end
+    rect rgb(231, 245, 238)
+    Note over R,DB: Medición 300 s
+    R->>DB: cada cliente lanza otra consulta al terminar la anterior
+    DB-->>R: latencia de cada consulta completada
+    R->>K: muestreo de recursos cada 1 s
+    end
+    R->>DB: cancela consultas pendientes
+    R->>K: contadores finales (diferencias)
+    R-->>O: QPS, P50/P95/P99, throttling, RSS, spill y estado
+    Note over O,DB: Enfriamiento 60 s antes de la siguiente corrida
