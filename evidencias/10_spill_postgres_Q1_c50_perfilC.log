@@ -1,0 +1,18 @@
+$ echo "Fila original:"; grep "postgres,PROFILE_C_SEVERE,Q1,50,1" results/measurements.csv; echo; echo "pg_stat_database solo cuenta temp files al terminar la query; ninguna terminó en la ventana (14:03:21-14:08:21 UTC)."; echo "Archivos temporales registrados en el log de PostgreSQL (log_temp_files=0), por minuto:"; docker logs bench_postgres 2>&1 | grep -E "^2026-12-09 14:0[2-9].*temporary file" | awk "{print substr(\$2,1,5)}" | sort | uniq -c; docker logs bench_postgres 2>&1 | grep -E "^2026-12-09 14:0[89].*temporary file" | awk "{s+=\$NF} END{printf \"Total liberado al cancelar (14:08-14:09): %.1f GB\n\", s/1e9}"; echo; echo "Muestra de líneas:"; docker logs bench_postgres 2>&1 | grep -E "^2026-12-09 14:08.*temporary file" | head -5
+Fila original:
+1796825002,postgres,PROFILE_C_SEVERE,Q1,50,1,0.0,,,,31.093,368.7,false,error
+
+pg_stat_database solo cuenta temp files al terminar la query; ninguna terminó en la ventana (14:03:21-14:08:21 UTC).
+Archivos temporales registrados en el log de PostgreSQL (log_temp_files=0), por minuto:
+      3 14:05
+      4 14:06
+      7 14:07
+     62 14:08
+Total liberado al cancelar (14:08-14:09): 33.8 GB
+
+Muestra de líneas:
+2026-12-09 14:08:11.282 UTC [517] LOG:  temporary file: path "base/pgsql_tmp/pgsql_tmp517.3", size 13623296
+2026-12-09 14:08:37.394 UTC [525] LOG:  temporary file: path "base/pgsql_tmp/pgsql_tmp525.0", size 228622336
+2026-12-09 14:08:38.355 UTC [523] LOG:  temporary file: path "base/pgsql_tmp/pgsql_tmp523.0", size 218472448
+2026-12-09 14:08:38.648 UTC [521] LOG:  temporary file: path "base/pgsql_tmp/pgsql_tmp521.0", size 213032960
+2026-12-09 14:08:38.649 UTC [524] LOG:  temporary file: path "base/pgsql_tmp/pgsql_tmp524.0", size 212557824

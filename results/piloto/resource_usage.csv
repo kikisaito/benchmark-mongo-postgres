@@ -1,0 +1,2 @@
+timestamp_epoch,engine,profile,query_id,concurrency,run_number,cpu_seconds_window,completed,avg_rss_mb,max_rss_mb,max_mem_usage_mb
+1796774084,postgres,PROFILE_A_BASELINE,Q1,1,0,8.222,3,23.3,31.1,1516.2

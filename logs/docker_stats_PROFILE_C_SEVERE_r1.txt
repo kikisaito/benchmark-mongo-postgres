@@ -1,0 +1,3 @@
+CONTAINER ID   NAME             CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O   PIDS
+1ed08613dd62   bench_mongo      0.91%     371.8MiB / 1GiB     36.31%    5.7kB / 304kB     0B / 0B     72
+5a14fe8ff671   bench_postgres   0.01%     769.5MiB / 1GiB     75.15%    1.46MB / 91.9MB   0B / 0B     13

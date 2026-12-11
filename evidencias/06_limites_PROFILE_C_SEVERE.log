@@ -1,0 +1,11 @@
+$ for c in bench_mongo bench_postgres; do docker inspect -f "{{.Name}} NanoCpus={{.HostConfig.NanoCpus}} CpuQuota={{.HostConfig.CpuQuota}} Memory={{.HostConfig.Memory}} MemorySwap={{.HostConfig.MemorySwap}} Swappiness={{.HostConfig.MemorySwappiness}} OOMKilled={{.State.OOMKilled}}" $c; ID=$(docker inspect -f "{{.Id}}" $c); echo "  cgroup cpu.cfs_quota_us=$(cat /sys/fs/cgroup/cpu/docker/$ID/cpu.cfs_quota_us) period=$(cat /sys/fs/cgroup/cpu/docker/$ID/cpu.cfs_period_us) memory.limit_in_bytes=$(cat /sys/fs/cgroup/memory/docker/$ID/memory.limit_in_bytes) memory.swappiness=$(cat /sys/fs/cgroup/memory/docker/$ID/memory.swappiness)"; done; echo; docker exec bench_mongo mongod --version | head -1; docker exec bench_postgres psql -U postgres -tAc "select version()"; docker exec bench_mongo mongosh --quiet --eval "print(\"WiredTiger cache MB: \" + db.serverStatus().wiredTiger.cache[\"maximum bytes configured\"]/1048576)"; docker exec bench_postgres psql -U postgres -tAc "show shared_buffers" ; docker exec bench_postgres psql -U postgres -tAc "show work_mem"
+/bench_mongo NanoCpus=1000000000 CpuQuota=0 Memory=1073741824 MemorySwap=1073741824 Swappiness=<no value> OOMKilled=false
+  cgroup cpu.cfs_quota_us=100000 period=100000 memory.limit_in_bytes=1073741824 memory.swappiness=0
+/bench_postgres NanoCpus=1000000000 CpuQuota=0 Memory=1073741824 MemorySwap=1073741824 Swappiness=<no value> OOMKilled=false
+  cgroup cpu.cfs_quota_us=100000 period=100000 memory.limit_in_bytes=1073741824 memory.swappiness=0
+
+db version v9.0.8
+PostgreSQL 19.0 (Debian 19.0-2.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+WiredTiger cache MB: 256
+128MB
+4MB

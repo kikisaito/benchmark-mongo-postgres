@@ -1,0 +1,35 @@
+SET
+                                                                         QUERY PLAN                                                                          
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+ GroupAggregate  (cost=356774.97..3243701.76 rows=16500198 width=136) (actual time=897.705..2601.307 rows=80.00 loops=1)
+   Group Key: ((((orders.data -> 'customer'::text) -> 'geo'::text) ->> 'country'::text)), ((item.value ->> 'category'::text))
+   Buffers: shared hit=622 read=92621, temp read=178035 written=178228
+   ->  Incremental Sort  (cost=356774.97..2377441.37 rows=16500198 width=96) (actual time=894.661..2394.060 rows=549240.00 loops=1)
+         Sort Key: ((((orders.data -> 'customer'::text) -> 'geo'::text) ->> 'country'::text)), ((item.value ->> 'category'::text))
+         Presorted Key: ((((orders.data -> 'customer'::text) -> 'geo'::text) ->> 'country'::text))
+         Full-sort Groups: 8  Sort Method: quicksort  Average Memory: 37kB  Peak Memory: 37kB
+         Pre-sorted Groups: 8  Sort Method: external merge  Average Disk: 13365kB  Peak Disk: 13376kB
+         Buffers: shared hit=622 read=92621, temp read=178035 written=178228
+         ->  Nested Loop  (cost=356771.37..1745021.26 rows=16500198 width=96) (actual time=689.679..2101.322 rows=549240.00 loops=1)
+               Buffers: shared hit=622 read=92621, temp read=164719 written=164888
+               ->  Gather Merge  (cost=356771.36..415005.30 rows=500006 width=1332) (actual time=689.437..1186.308 rows=500000.00 loops=1)
+                     Workers Planned: 2
+                     Workers Launched: 2
+                     Buffers: shared hit=622 read=92621, temp read=164719 written=164888
+                     ->  Sort  (cost=355771.34..356292.18 rows=208336 width=1332) (actual time=683.015..769.085 rows=166666.67 loops=3)
+                           Sort Key: ((((orders.data -> 'customer'::text) -> 'geo'::text) ->> 'country'::text))
+                           Sort Method: external merge  Disk: 222008kB
+                           Buffers: shared hit=622 read=92621, temp read=164719 written=164888
+                           Worker 0:  Sort Method: external merge  Disk: 219112kB
+                           Worker 1:  Sort Method: external merge  Disk: 217808kB
+                           ->  Parallel Seq Scan on orders  (cost=0.00..95250.36 rows=208336 width=1332) (actual time=0.160..285.206 rows=166666.67 loops=3)
+                                 Buffers: shared hit=546 read=92621
+               ->  Function Scan on jsonb_array_elements item  (cost=0.01..2.00 rows=33 width=32) (actual time=0.001..0.001 rows=1.10 loops=500000)
+                     Filter: (((value ->> 'price'::text))::numeric > '50'::numeric)
+                     Rows Removed by Filter: 2
+ Planning:
+   Buffers: shared hit=239
+ Planning Time: 0.718 ms
+ Execution Time: 2617.385 ms
+(30 rows)
+

@@ -1,0 +1,10 @@
+Q1 grupos  mongo=80 postgres=80  claves iguales=True
+Q1 counts idénticos=True  max |Δ total_revenue|=0.0000  (redondeo float vs numeric)
+Q1 tiempo 1 ejecución: mongo=2.13s postgres=7.96s
+Q2 postgres work_mem=4MB: 1000 filas 1.09s
+Q2 postgres work_mem=64MB: 1000 filas 1.39s
+Q2 mongo allowDiskUse=False: 1000 docs 6.75s
+Q2 mongo allowDiskUse=True: 1000 docs 6.65s
+Q2 Top-1000 mismo orden de order_id en ambos motores: False; top-3 mongo=[8721.73, 8006.57, 7901.21] pg=[8721.73, 8006.57, 7901.21]
+Q2 secuencia de final_total idéntica: True; conjunto de order_id idéntico: True
+   -> diferencias de orden solo entre empates de final_total (ORDER BY no desempata): OK

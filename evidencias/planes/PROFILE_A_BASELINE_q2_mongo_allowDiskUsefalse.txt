@@ -1,0 +1,252 @@
+allowDiskUse=false  usedDisk=false  spills="spills": 0
+executionTimeMillis(aprox)="executionTimeMillisEstimate": 59
+{
+ "explainVersion": "1",
+ "queryPlanner": {
+  "namespace": "bench.orders",
+  "parsedQuery": {
+   "$and": [
+    {
+     "payment.status": {
+      "$eq": "completed"
+     }
+    },
+    {
+     "timestamp": {
+      "$gte": "2026-01-01T00:00:00Z"
+     }
+    }
+   ]
+  },
+  "indexFilterSet": false,
+  "queryHash": "1F1F8489",
+  "planCacheShapeHash": "1F1F8489",
+  "planCacheKey": "57042284",
+  "optimizationTimeMillis": 0,
+  "optimizationTimeMicros": 164,
+  "optimizedPipeline": true,
+  "maxIndexedOrSolutionsReached": false,
+  "maxIndexedAndSolutionsReached": false,
+  "maxScansToExplodeReached": false,
+  "prunedSimilarIndexes": false,
+  "winningPlan": {
+   "isCached": false,
+   "stage": "PROJECTION_DEFAULT",
+   "transformBy": {
+    "_id": true,
+    "order_id": true,
+    "customer": {
+     "id": true
+    },
+    "payment": {
+     "final_total": true
+    }
+   },
+   "inputStage": {
+    "stage": "SORT",
+    "sortPattern": {
+     "payment.final_total": -1
+    },
+    "memLimit": 104857600,
+    "limitAmount": 1000,
+    "type": "simple",
+    "inputStage": {
+     "stage": "FETCH",
+     "filter": {
+      "payment.status": {
+       "$eq": "completed"
+      }
+     },
+     "nss": "bench.orders",
+     "inputStage": {
+      "stage": "IXSCAN",
+      "nss": "bench.orders",
+      "keyPattern": {
+       "timestamp": 1
+      },
+      "indexName": "timestamp_1",
+      "isMultiKey": false,
+      "multiKeyPaths": {
+       "timestamp": []
+      },
+      "isUnique": false,
+      "isSparse": false,
+      "isPartial": false,
+      "indexVersion": 2,
+      "direction": "forward",
+      "indexBounds": {
+       "timestamp": [
+        "[\"2026-01-01T00:00:00Z\", {})"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "rejectedPlans": []
+ },
+ "executionStats": {
+  "executionSuccess": true,
+  "nReturned": 1000,
+  "executionTimeMillis": 613,
+  "executionTimeMicros": 613205,
+  "totalKeysExamined": 250046,
+  "totalDocsExamined": 250046,
+  "executionStages": {
+   "isCached": false,
+   "stage": "PROJECTION_DEFAULT",
+   "nReturned": 1000,
+   "executionTimeMillisEstimate": 611,
+   "works": 251048,
+   "advanced": 1000,
+   "needTime": 250047,
+   "needYield": 0,
+   "saveState": 32,
+   "restoreState": 32,
+   "isEOF": 1,
+   "transformBy": {
+    "_id": true,
+    "order_id": true,
+    "customer": {
+     "id": true
+    },
+    "payment": {
+     "final_total": true
+    }
+   },
+   "peakTrackedMemBytes": 0,
+   "inputStage": {
+    "stage": "SORT",
+    "nReturned": 1000,
+    "executionTimeMillisEstimate": 601,
+    "works": 251048,
+    "advanced": 1000,
+    "needTime": 250047,
+    "needYield": 0,
+    "saveState": 32,
+    "restoreState": 32,
+    "isEOF": 1,
+    "sortPattern": {
+     "payment.final_total": -1
+    },
+    "memLimit": 104857600,
+    "limitAmount": 1000,
+    "type": "simple",
+    "totalDataSizeSorted": 1205838,
+    "usedDisk": false,
+    "spills": 0,
+    "spilledRecords": 0,
+    "spilledBytes": 0,
+    "spilledDataStorageSize": 0,
+    "peakTrackedMemBytes": 1208989,
+    "inputStage": {
+     "stage": "FETCH",
+     "filter": {
+      "payment.status": {
+       "$eq": "completed"
+      }
+     },
+     "nReturned": 175011,
+     "executionTimeMillisEstimate": 565,
+     "works": 250047,
+     "advanced": 175011,
+     "needTime": 75035,
+     "needYield": 0,
+     "saveState": 32,
+     "restoreState": 32,
+     "isEOF": 1,
+     "nss": "bench.orders",
+     "docsExamined": 250046,
+     "alreadyHasObj": 0,
+     "inputStage": {
+      "stage": "IXSCAN",
+      "nReturned": 250046,
+      "executionTimeMillisEstimate": 59,
+      "works": 250047,
+      "advanced": 250046,
+      "needTime": 0,
+      "needYield": 0,
+      "saveState": 32,
+      "restoreState": 32,
+      "isEOF": 1,
+      "nss": "bench.orders",
+      "keyPattern": {
+       "timestamp": 1
+      },
+      "indexName": "timestamp_1",
+      "isMultiKey": false,
+      "multiKeyPaths": {
+       "timestamp": []
+      },
+      "isUnique": false,
+      "isSparse": false,
+      "isPartial": false,
+      "indexVersion": 2,
+      "direction": "forward",
+      "indexBounds": {
+       "timestamp": [
+        "[\"2026-01-01T00:00:00Z\", {})"
+       ]
+      },
+      "keysExamined": 250046,
+      "seeks": 1,
+      "dupsTested": 0,
+      "dupsDropped": 0,
+      "peakTrackedMemBytes": 0
+     }
+    }
+   }
+  }
+ },
+ "queryShapeHash": "08584F5CDA46B95D83C679030AAB17F4521B378B4D28141FF2FAD360B8B143C4",
+ "peakTrackedMemBytes": {
+  "high": 0,
+  "low": 1208989,
+  "unsigned": false
+ },
+ "command": {
+  "aggregate": "orders",
+  "pipeline": [
+   {
+    "$match": {
+     "payment.status": "completed",
+     "timestamp": {
+      "$gte": "2026-01-01T00:00:00Z"
+     }
+    }
+   },
+   {
+    "$sort": {
+     "payment.final_total": -1
+    }
+   },
+   {
+    "$limit": 1000
+   },
+   {
+    "$project": {
+     "order_id": 1,
+     "customer.id": 1,
+     "payment.final_total": 1
+    }
+   }
+  ],
+  "allowDiskUse": false,
+  "cursor": {},
+  "$db": "bench"
+ },
+ "serverInfo": {
+  "host": "cf20ac7a55e2",
+  "port": 27017,
+  "version": "9.0.8",
+  "gitVersion": "115a0fe2dcd8edd5bacd4557bd2e741a8e080665"
+ },
+ "serverParameters": {
+  "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+  "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+  "internalQueryProhibitBlockingMergeOnMongoS": 0,
+  "internalQueryFrameworkControl": "trySbeRestricted",
+  "internalQueryPlannerIgnoreIndexWithCollationForRegex": 1
+ },
+ "ok": 1
+}

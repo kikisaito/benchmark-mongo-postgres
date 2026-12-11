@@ -1,0 +1,11 @@
+$ cd /home/user/bench && for e in mongo postgres; do python3 benchmark_runner.py --engine $e --profile PROFILE_A_BASELINE --query Q2_LOWMEM --concurrency 10 --run 0 --warmup 5 --measure 15 --cooldown 1 --csv results/piloto/pilot.csv --notes results/piloto/pilot_notes.csv; done; echo; cat results/piloto/pilot.csv; echo; cat results/piloto/resource_usage.csv
+timestamp_epoch=1796774032 engine=mongo profile=PROFILE_A_BASELINE query_id=Q2_LOWMEM concurrency=10 run_number=0 throughput_qps=6.7164 latency_p50_ms=1483.09 latency_p95_ms=1774.48 latency_p99_ms=1860.92 cpu_throttled_seconds=0.036 max_rss_mb=746.8 disk_spill=false status=ok | n=101 err=0 spill={"sort_spills": 0, "group_spills": 0}
+timestamp_epoch=1796774054 engine=postgres profile=PROFILE_A_BASELINE query_id=Q2_LOWMEM concurrency=10 run_number=0 throughput_qps=6.1764 latency_p50_ms=1448.66 latency_p95_ms=2991.64 latency_p99_ms=3200.58 cpu_throttled_seconds=0.002 max_rss_mb=39.9 disk_spill=false status=ok | n=93 err=0 spill={"temp_files": 0, "temp_bytes": 0}
+
+timestamp_epoch,engine,profile,query_id,concurrency,run_number,throughput_qps,latency_p50_ms,latency_p95_ms,latency_p99_ms,cpu_throttled_seconds,max_rss_mb,disk_spill,status
+1796774032,mongo,PROFILE_A_BASELINE,Q2_LOWMEM,10,0,6.7164,1483.09,1774.48,1860.92,0.036,746.8,false,ok
+1796774054,postgres,PROFILE_A_BASELINE,Q2_LOWMEM,10,0,6.1764,1448.66,2991.64,3200.58,0.002,39.9,false,ok
+
+timestamp_epoch,engine,profile,query_id,concurrency,run_number,cpu_seconds_window,completed,avg_rss_mb,max_rss_mb
+1796774032,mongo,PROFILE_A_BASELINE,Q2_LOWMEM,10,0,59.303,101,746.7,746.8
+1796774054,postgres,PROFILE_A_BASELINE,Q2_LOWMEM,10,0,59.182,93,38.5,39.9

@@ -1,0 +1,5 @@
+=== 2026-12-08T23:47:46Z Perfil PROFILE_A_BASELINE ===
+[23:48:05] mongo PROFILE_A_BASELINE Q1 c=1 r=1 -> engine=mongo profile=PROFILE_A_BASELINE query_id=Q1 concurrency=1 run_number=1 throughput_qps=0.8998 latency_p50_ms=1082.33 latency_p95_ms=1183.13 latency_p99_ms=1197.12 cpu_throttled_seconds=0.0 max_rss_mb=656.8 disk_spill=false status=ok | n=54 err=0 spill={"sort_spills": 0, "group_spills": 0}
+[23:49:25] mongo PROFILE_A_BASELINE Q1 c=10 r=1 -> engine=mongo profile=PROFILE_A_BASELINE query_id=Q1 concurrency=10 run_number=1 throughput_qps=2.9975 latency_p50_ms=3269.61 latency_p95_ms=3739.7 latency_p99_ms=3961.71 cpu_throttled_seconds=0.231 max_rss_mb=700.4 disk_spill=false status=ok | n=180 err=0 spill={"sort_spills": 0, "group_spills": 0}
+[23:50:46] mongo PROFILE_A_BASELINE Q1 c=50 r=1 -> engine=mongo profile=PROFILE_A_BASELINE query_id=Q1 concurrency=50 run_number=1 throughput_qps=3.3059 latency_p50_ms=16934.41 latency_p95_ms=18026.05 latency_p99_ms=18421.73 cpu_throttled_seconds=0.146 max_rss_mb=873.3 disk_spill=false status=ok | n=199 err=0 spill={"sort_spills": 0, "group_spills": 0}
+[23:52:07] mongo PROFILE_A_BASELINE Q2_LOWMEM c=1 r=1 -> 

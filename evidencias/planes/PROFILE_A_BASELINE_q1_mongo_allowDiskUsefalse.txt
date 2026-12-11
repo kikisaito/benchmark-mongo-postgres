@@ -1,0 +1,284 @@
+allowDiskUse=false  usedDisk=false  spills=
+executionTimeMillis(aprox)="executionTimeMillisEstimate": 22
+{
+ "explainVersion": "1",
+ "stages": [
+  {
+   "$cursor": {
+    "queryPlanner": {
+     "namespace": "bench.orders",
+     "parsedQuery": {},
+     "indexFilterSet": false,
+     "queryHash": "51018CFF",
+     "planCacheShapeHash": "51018CFF",
+     "planCacheKey": "7CF6F44B",
+     "optimizationTimeMillis": 0,
+     "optimizationTimeMicros": 298,
+     "cursorType": "regular",
+     "maxIndexedOrSolutionsReached": false,
+     "maxIndexedAndSolutionsReached": false,
+     "maxScansToExplodeReached": false,
+     "prunedSimilarIndexes": false,
+     "winningPlan": {
+      "isCached": false,
+      "stage": "PROJECTION_DEFAULT",
+      "transformBy": {
+       "customer.geo.country": 1,
+       "items": 1,
+       "_id": 0
+      },
+      "inputStage": {
+       "stage": "COLLSCAN",
+       "nss": "bench.orders",
+       "direction": "forward"
+      }
+     },
+     "rejectedPlans": []
+    },
+    "executionStats": {
+     "executionSuccess": true,
+     "nReturned": 500000,
+     "executionTimeMillis": 1449,
+     "executionTimeMicros": 1449995,
+     "totalKeysExamined": 0,
+     "totalDocsExamined": 500000,
+     "executionStages": {
+      "isCached": false,
+      "stage": "PROJECTION_DEFAULT",
+      "nReturned": 500000,
+      "executionTimeMillisEstimate": 53,
+      "works": 500001,
+      "advanced": 500000,
+      "needTime": 0,
+      "needYield": 0,
+      "saveState": 141,
+      "restoreState": 140,
+      "isEOF": 1,
+      "transformBy": {
+       "customer.geo.country": 1,
+       "items": 1,
+       "_id": 0
+      },
+      "peakTrackedMemBytes": 0,
+      "inputStage": {
+       "stage": "COLLSCAN",
+       "nReturned": 500000,
+       "executionTimeMillisEstimate": 22,
+       "works": 500001,
+       "advanced": 500000,
+       "needTime": 0,
+       "needYield": 0,
+       "saveState": 141,
+       "restoreState": 140,
+       "isEOF": 1,
+       "nss": "bench.orders",
+       "direction": "forward",
+       "docsExamined": 500000,
+       "seeks": 0
+      }
+     }
+    }
+   },
+   "nReturned": {
+    "high": 0,
+    "low": 500000,
+    "unsigned": false
+   },
+   "executionTimeMillisEstimate": {
+    "high": 0,
+    "low": 251,
+    "unsigned": false
+   }
+  },
+  {
+   "$unwind": {
+    "path": "$items"
+   },
+   "nReturned": {
+    "high": 0,
+    "low": 1506791,
+    "unsigned": false
+   },
+   "executionTimeMillisEstimate": {
+    "high": 0,
+    "low": 512,
+    "unsigned": false
+   }
+  },
+  {
+   "$match": {
+    "items.price": {
+     "$gt": 50
+    }
+   },
+   "nReturned": {
+    "high": 0,
+    "low": 549240,
+    "unsigned": false
+   },
+   "executionTimeMillisEstimate": {
+    "high": 0,
+    "low": 978,
+    "unsigned": false
+   },
+   "expressionEvaluationPeakMemoryBytes": {
+    "high": 0,
+    "low": 512,
+    "unsigned": false
+   }
+  },
+  {
+   "$group": {
+    "_id": {
+     "country": "$customer.geo.country",
+     "category": "$items.category"
+    },
+    "total_revenue": {
+     "$sum": {
+      "$multiply": [
+       "$items.qty",
+       "$items.price"
+      ]
+     }
+    },
+    "avg_revenue": {
+     "$avg": {
+      "$multiply": [
+       "$items.qty",
+       "$items.price"
+      ]
+     }
+    },
+    "count": {
+     "$sum": {
+      "$const": 1
+     }
+    },
+    "$willBeMerged": false
+   },
+   "nReturned": {
+    "high": 0,
+    "low": 80,
+    "unsigned": false
+   },
+   "executionTimeMillisEstimate": {
+    "high": 0,
+    "low": 1397,
+    "unsigned": false
+   },
+   "maxAccumulatorMemoryUsageBytes": {
+    "total_revenue": {
+     "high": 0,
+     "low": 16000,
+     "unsigned": false
+    },
+    "avg_revenue": {
+     "high": 0,
+     "low": 14080,
+     "unsigned": false
+    },
+    "count": {
+     "high": 0,
+     "low": 16000,
+     "unsigned": false
+    }
+   },
+   "totalOutputDataSizeBytes": {
+    "high": 0,
+    "low": 43040,
+    "unsigned": false
+   },
+   "usedDisk": false,
+   "spills": {
+    "high": 0,
+    "low": 0,
+    "unsigned": false
+   },
+   "spilledDataStorageSize": {
+    "high": 0,
+    "low": 0,
+    "unsigned": false
+   },
+   "spilledBytes": {
+    "high": 0,
+    "low": 0,
+    "unsigned": false
+   },
+   "spilledRecords": {
+    "high": 0,
+    "low": 0,
+    "unsigned": false
+   },
+   "peakTrackedMemBytes": {
+    "high": 0,
+    "low": 53120,
+    "unsigned": false
+   }
+  }
+ ],
+ "queryShapeHash": "83A54029C34D03E4EFB2D04682588A4B2D468DD1CCDA9BC28AD756C5E9DD059D",
+ "peakTrackedMemBytes": {
+  "high": 0,
+  "low": 53632,
+  "unsigned": false
+ },
+ "serverInfo": {
+  "host": "cf20ac7a55e2",
+  "port": 27017,
+  "version": "9.0.8",
+  "gitVersion": "115a0fe2dcd8edd5bacd4557bd2e741a8e080665"
+ },
+ "serverParameters": {
+  "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+  "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+  "internalQueryProhibitBlockingMergeOnMongoS": 0,
+  "internalQueryFrameworkControl": "trySbeRestricted",
+  "internalQueryPlannerIgnoreIndexWithCollationForRegex": 1
+ },
+ "command": {
+  "aggregate": "orders",
+  "pipeline": [
+   {
+    "$unwind": "$items"
+   },
+   {
+    "$match": {
+     "items.price": {
+      "$gt": 50
+     }
+    }
+   },
+   {
+    "$group": {
+     "_id": {
+      "country": "$customer.geo.country",
+      "category": "$items.category"
+     },
+     "total_revenue": {
+      "$sum": {
+       "$multiply": [
+        "$items.qty",
+        "$items.price"
+       ]
+      }
+     },
+     "avg_revenue": {
+      "$avg": {
+       "$multiply": [
+        "$items.qty",
+        "$items.price"
+       ]
+      }
+     },
+     "count": {
+      "$sum": 1
+     }
+    }
+   }
+  ],
+  "allowDiskUse": false,
+  "cursor": {},
+  "$db": "bench"
+ },
+ "ok": 1
+}

@@ -1,0 +1,4 @@
+timestamp_epoch,engine,profile,query_id,concurrency,run_number,variant,completed,errors,error_sample,spill_detail,oom_killed,warmup_s,measure_s,cooldown_s,cpu_nr_throttled,cpu_nr_periods
+1796773700,mongo,PROFILE_A_BASELINE,Q1,1,1,"{""allowDiskUse"": true}",54,0,,"{""sort_spills"": 0, ""group_spills"": 0}",false,15.0,60.0,5.0,0,600
+1796773781,mongo,PROFILE_A_BASELINE,Q1,10,1,"{""allowDiskUse"": true}",180,0,,"{""sort_spills"": 0, ""group_spills"": 0}",false,15.0,60.0,5.0,89,601
+1796773862,mongo,PROFILE_A_BASELINE,Q1,50,1,"{""allowDiskUse"": true}",199,0,,"{""sort_spills"": 0, ""group_spills"": 0}",false,15.0,60.0,5.0,74,602

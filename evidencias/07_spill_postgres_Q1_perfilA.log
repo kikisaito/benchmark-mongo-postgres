@@ -1,0 +1,23 @@
+$ echo "== Líneas del log de PostgreSQL (archivos temporales) =="; docker logs bench_postgres 2>&1 | grep -A1 "temporary file" | tail -12; echo; echo "== pg_stat_database (acumulado) =="; docker exec bench_postgres psql -U postgres -d bench -c "SELECT datname, temp_files, pg_size_pretty(temp_bytes) AS temp_bytes FROM pg_stat_database WHERE datname=$(printf "%s" "'bench'")"; echo "== Fila de notas de la corrida =="; grep "postgres,PROFILE_A_BASELINE,Q1,1,1" results/run_notes.csv
+== Líneas del log de PostgreSQL (archivos temporales) ==
+--
+2026-12-09 01:04:24.212 UTC [299] LOG:  temporary file: path "base/pgsql_tmp/pgsql_tmp299.1429", size 13647872
+2026-12-09 01:04:24.212 UTC [299] STATEMENT:  SELECT data->'customer'->'geo'->>'country' AS country,
+--
+2026-12-09 01:04:24.293 UTC [641] LOG:  temporary file: path "base/pgsql_tmp/pgsql_tmp641.0", size 215015424
+2026-12-09 01:04:24.293 UTC [641] STATEMENT:  SELECT data->'customer'->'geo'->>'country' AS country,
+--
+2026-12-09 01:04:24.373 UTC [642] LOG:  temporary file: path "base/pgsql_tmp/pgsql_tmp642.0", size 220815360
+2026-12-09 01:04:24.373 UTC [642] STATEMENT:  SELECT data->'customer'->'geo'->>'country' AS country,
+--
+2026-12-09 01:04:24.414 UTC [299] LOG:  temporary file: path "base/pgsql_tmp/pgsql_tmp299.1422", size 238895104
+2026-12-09 01:04:24.416 UTC [299] LOG:  temporary file: path "base/pgsql_tmp/pgsql_tmp299.1430", size 10665984
+
+== pg_stat_database (acumulado) ==
+ datname | temp_files | temp_bytes 
+---------+------------+------------
+ bench   |       1826 | 122 GB
+(1 row)
+
+== Fila de notas de la corrida ==
+1796777964,postgres,PROFILE_A_BASELINE,Q1,1,1,work_mem=default(4MB),132,0,,"{""temp_files"": 1454, ""temp_bytes"": 103903977472}",false,60.0,300.0,60.0,0,3000

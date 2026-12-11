@@ -1,0 +1,5 @@
+$ docker images --format "{{.Repository}}:{{.Tag}} {{.ID}}" | grep -E "^(mongo:9.0.8|postgres:19.0) "; docker exec bench_mongo mongod --version | head -1; docker exec bench_postgres psql -U postgres -tAc "select version()"
+mongo:9.0.8 f3ab7aaf2a3e
+postgres:19.0 4ea94de574c1
+db version v9.0.8
+PostgreSQL 19.0 (Debian 19.0-2.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit

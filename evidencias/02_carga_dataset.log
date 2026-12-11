@@ -1,0 +1,21 @@
+$ cd /home/user/bench && python3 load_data.py data/orders.jsonl && docker exec bench_mongo mongosh --quiet bench --eval "printjson({count: db.orders.countDocuments(), size_MB: db.orders.stats().size/1048576, indices: db.orders.getIndexes().map(i=>i.name)})" && docker exec bench_postgres psql -U postgres -d bench -c "\d orders"
+[mongo] 500000 docs, índices=['_id_', 'timestamp_1', 'order_id_1'], 14.8s
+[postgres] (500000, '766 MB'), 13.0s
+{
+  count: 500000,
+  size_MB: 509.0765600204468,
+  indices: [
+    '_id_',
+    'timestamp_1',
+    'order_id_1'
+  ]
+}
+              Table "public.orders"
+ Column | Type  | Collation | Nullable | Default 
+--------+-------+-----------+----------+---------
+ id     | uuid  |           | not null | 
+ data   | jsonb |           | not null | 
+Indexes:
+    "orders_pkey" PRIMARY KEY, btree (id)
+    "orders_ts_idx" btree ((data ->> 'timestamp'::text))
+

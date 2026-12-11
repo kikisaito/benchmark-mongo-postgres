@@ -1,0 +1,4 @@
+timestamp_epoch,engine,profile,query_id,concurrency,run_number,throughput_qps,latency_p50_ms,latency_p95_ms,latency_p99_ms,cpu_throttled_seconds,max_rss_mb,disk_spill,status
+1796774032,mongo,PROFILE_A_BASELINE,Q2_LOWMEM,10,0,6.7164,1483.09,1774.48,1860.92,0.036,746.8,false,ok
+1796774054,postgres,PROFILE_A_BASELINE,Q2_LOWMEM,10,0,6.1764,1448.66,2991.64,3200.58,0.002,39.9,false,ok
+1796774084,postgres,PROFILE_A_BASELINE,Q1,1,0,0.5991,2043.01,2060.89,2062.48,0.0,31.1,true,spill

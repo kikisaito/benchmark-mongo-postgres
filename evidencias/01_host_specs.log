@@ -1,0 +1,23 @@
+$ echo "== CPU =="; lscpu | grep -E "Model name|^CPU\(s\)|Thread|Socket"; echo "== Memoria =="; free -m; echo "== Kernel =="; uname -a; echo "== Docker =="; docker version --format "Server {{.Server.Version}} / Client {{.Client.Version}}"; docker info 2>/dev/null | grep -E "Cgroup|Storage Driver|CPUs|Total Memory|Kernel"; echo "== Imagenes =="; docker images --format "{{.Repository}}:{{.Tag}} {{.ID}}" | grep -E "^(mongo|postgres):"
+== CPU ==
+CPU(s):                                  4
+Model name:                              Intel(R) Xeon(R) Processor @ 2.30GHz
+Thread(s) per core:                      1
+Socket(s):                               1
+== Memoria ==
+               total        used        free      shared  buff/cache   available
+Mem:           16087         473       14282          14        1583       15613
+Swap:              0           0           0
+== Kernel ==
+Linux vm 6.18.44-fc-v1401 #1 SMP PREEMPT_DYNAMIC @0 x86_64 x86_64 x86_64 GNU/Linux
+== Docker ==
+Server 29.9.3 / Client 29.9.3
+ Storage Driver: overlayfs
+ Cgroup Driver: cgroupfs
+ Cgroup Version: 1
+ Kernel Version: 6.18.44-fc-v1401
+ CPUs: 4
+ Total Memory: 15.71GiB
+== Imagenes ==
+mongo:8 a387ca714af4
+postgres:17 97fb53376be3

@@ -1,0 +1,4 @@
+timestamp_epoch,engine,profile,query_id,concurrency,run_number,throughput_qps,latency_p50_ms,latency_p95_ms,latency_p99_ms,cpu_throttled_seconds,max_rss_mb,disk_spill,status
+1796773700,mongo,PROFILE_A_BASELINE,Q1,1,1,0.8998,1082.33,1183.13,1197.12,0.0,656.8,false,ok
+1796773781,mongo,PROFILE_A_BASELINE,Q1,10,1,2.9975,3269.61,3739.7,3961.71,0.231,700.4,false,ok
+1796773862,mongo,PROFILE_A_BASELINE,Q1,50,1,3.3059,16934.41,18026.05,18421.73,0.146,873.3,false,ok

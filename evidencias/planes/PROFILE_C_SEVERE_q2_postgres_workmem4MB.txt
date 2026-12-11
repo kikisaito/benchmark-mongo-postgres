@@ -1,0 +1,25 @@
+SET
+                                                                                                       QUERY PLAN                                                                                                        
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=99916.97..100013.99 rows=833 width=96) (actual time=1082.999..1085.915 rows=1000.00 loops=1)
+   Buffers: shared hit=798 read=92443
+   ->  Gather Merge  (cost=99916.97..100013.99 rows=833 width=96) (actual time=1082.996..1085.835 rows=1000.00 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=798 read=92443
+         ->  Sort  (cost=98916.95..98917.82 rows=347 width=96) (actual time=1079.483..1079.518 rows=769.33 loops=3)
+               Sort Key: ((((data -> 'payment'::text) ->> 'final_total'::text))::numeric) DESC
+               Sort Method: top-N heapsort  Memory: 276kB
+               Buffers: shared hit=798 read=92443
+               Worker 0:  Sort Method: top-N heapsort  Memory: 270kB
+               Worker 1:  Sort Method: top-N heapsort  Memory: 271kB
+               ->  Parallel Seq Scan on orders  (cost=0.00..98902.31 rows=347 width=96) (actual time=0.391..1053.205 rows=58337.00 loops=3)
+                     Filter: ((((data -> 'payment'::text) ->> 'status'::text) = 'completed'::text) AND (((data ->> 'timestamp'::text))::timestamp with time zone >= '2026-01-01 00:00:00+00'::timestamp with time zone))
+                     Rows Removed by Filter: 108330
+                     Buffers: shared hit=724 read=92443
+ Planning:
+   Buffers: shared hit=148
+ Planning Time: 0.713 ms
+ Execution Time: 1086.063 ms
+(20 rows)
+

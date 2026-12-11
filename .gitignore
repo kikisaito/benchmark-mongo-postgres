@@ -1,0 +1,7 @@
+# Dataset (474 MB): se regenera con synthetic_data_generator.py --seed 42
+data/
+# Borrador previo del reporte (sustituido por report/reporte_final.*)
+report/reporte_metricas.*
+report/figs/
+__pycache__/
+*.pyc

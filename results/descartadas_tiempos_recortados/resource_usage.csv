@@ -1,0 +1,3 @@
+timestamp_epoch,engine,profile,query_id,concurrency,run_number,cpu_seconds_window,completed,avg_rss_mb,max_rss_mb
+1796773781,mongo,PROFILE_A_BASELINE,Q1,10,1,237.674,180,696.8,700.4
+1796773862,mongo,PROFILE_A_BASELINE,Q1,50,1,237.454,199,869.7,873.3
